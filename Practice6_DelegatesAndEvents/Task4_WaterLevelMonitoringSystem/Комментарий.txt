@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Task4_
+{
+    // 1. Класс-издатель
+    class WaterTankSensor
+    {
+        // Событие на основе EventHandler
+        public event EventHandler<WaterLevelEventArgs> WaterLevelChanged;
+
+        //1. event — это событие
+        //Ключевое слово event говорит:
+
+        //«Это событие, на которое можно подписываться (+=) и отписываться(-=).
+        //Но нельзя вызывать его извне — только внутри класса».
+
+        //То есть событие — это список методов‑подписчиков.
+
+        //2. EventHandler<T> — это тип события
+        //EventHandler<T> — это стандартный делегат.NET, который принимает:
+
+        //object sender — кто вызвал событие
+
+        //T e — данные события
+
+        //В твоём случае:
+
+        //EventHandler<WaterLevelEventArgs>
+        //значит:
+
+        //«Событие передаёт объект WaterLevelEventArgs».
+
+        // 3. WaterLevelEventArgs — твой класс с данными
+        //Ты сам его создал:
+
+        //class WaterLevelEventArgs : EventArgs
+        //        {
+        //            public int Level { get; }
+        //        }
+        //        То есть событие передаёт уровень воды.
+        
+        // 4. Всё вместе
+        //        csharp
+        //public event EventHandler<WaterLevelEventArgs> WaterLevelChanged;
+        //        Переводим на человеческий язык:
+
+        // «Это событие, которое сообщает подписчикам, что уровень воды изменился, и передаёт им объект WaterLevelEventArgs».
+                // Метод, который "измеряет" уровень воды и выводит его на экран
+        public void UpdateWaterLevel(int level)
+        {
+            Console.WriteLine($"[Sensor] Текущий уровень воды: {level}");
+
+            // Генерация события
+            WaterLevelChanged?.Invoke(this, new WaterLevelEventArgs(level));
+
+            //— это момент, когда событие реально запускается.
+
+            // 1.WaterLevelChanged — это событие
+            //Ты объявил его вот так:
+
+            //public event EventHandler<WaterLevelEventArgs> WaterLevelChanged;
+            //        Это список подписчиков, то есть методов, которые должны выполниться, когда уровень воды изменился.
+        
+            // 2. ?. — это проверка на null
+            //Событие может быть пустым, если никто не подписался.
+
+            //?. означает:
+
+            // «Если событие НЕ пустое — вызвать его.
+            //Если пустое — ничего не делать».
+
+
+            //Без этого была бы ошибка.
+        
+            // 3. Invoke(...) — это вызов события
+            //Invoke запускает всех подписчиков, которые подписались через +=.
+
+            //То есть:
+
+            //WaterLevelChanged?.Invoke(...)
+            //означает:
+
+            // «Вызвать всех подписчиков события WaterLevelChanged».
+
+            // 4. this — отправитель события
+            //Это объект, который вызвал событие.
+
+            //В твоём случае:
+
+            //this → WaterTankSensor
+            //Подписчики могут узнать, кто вызвал событие.
+
+            // 5. new WaterLevelEventArgs(level) — данные события
+            //Ты создаёшь объект:
+
+            //new WaterLevelEventArgs(level)
+            //Внутри него хранится:
+
+            //уровень воды(Level)
+
+            //любые другие данные, если бы ты добавил
+
+            //Подписчики получают это в параметре e.
+
+            // Всё вместе — человеческим языком
+
+            //WaterLevelChanged?.Invoke(this, new WaterLevelEventArgs(level));
+            //переводится как:
+
+            // «Если есть подписчики — сообщить им, что уровень воды изменился,
+        }
+    }
+}
